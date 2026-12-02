@@ -18,6 +18,7 @@ import subprocess
 import sys
 import threading
 import time
+from urllib.parse import urlsplit
 import urllib.error
 import urllib.request
 import webbrowser
@@ -96,9 +97,16 @@ def _throttled(key: str) -> bool:
 
 def _safe_next(target: str | None) -> str:
     """Only allow same-site relative paths after login (no open redirect)."""
-    if target and target.startswith("/") and not target.startswith(("//", "/\\")):
-        return target
-    return url_for("form_view")
+    fallback = url_for("form_view")
+    if not target:
+        return fallback
+    # Browsers/werkzeug drop tabs, newlines and treat backslashes as slashes, so reject them.
+    if any(ord(c) < 32 or c in "\\\x7f" for c in target):
+        return fallback
+    parts = urlsplit(target)
+    if parts.scheme or parts.netloc or not target.startswith("/") or target.startswith("//"):
+        return fallback
+    return target
 
 
 @app.route("/login", methods=["GET", "POST"])

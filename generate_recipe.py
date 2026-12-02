@@ -699,6 +699,7 @@ def build_print(
 <head>
 <meta charset="UTF-8">
 <title>{title} – Print</title>
+<meta name="description" content="{_html.escape(title)} – Print · Tomer's Israeli Cookbook">
 <style>
 :root {{ --orange: #b84700; --section-bg: #fffaf0; --border: #f7d8c5; }}
 body {{ font-family: Georgia, serif; padding: 40px; max-width: 800px;

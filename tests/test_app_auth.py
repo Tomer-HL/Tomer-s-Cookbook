@@ -22,6 +22,11 @@ def load_app(**env):
     return importlib.reload(app_module)
 
 
+def tearDownModule():
+    for k in ENV_KEYS:
+        os.environ.pop(k, None)
+
+
 class LoginProtection(unittest.TestCase):
     def test_local_without_password_stays_open(self):
         client = load_app().app.test_client()
@@ -47,7 +52,8 @@ class LoginProtection(unittest.TestCase):
 
     def test_next_must_be_a_local_path(self):
         client = load_app(EDIT_PASSWORD="pw").app.test_client()
-        for bad in ("//evil.example", "https://evil.example", "/\\evil.example"):
+        for bad in ("//evil.example", "https://evil.example", "/\\evil.example",
+                    "/%09/evil.example", "/%0A/x", "/%0D/x", "/%00/x"):
             r = client.post("/login?next=" + bad, data={"password": "pw"})
             self.assertEqual(r.headers["Location"], "/admin", bad)
         r = client.post("/login?next=/edit/mains/Schnitzel", data={"password": "pw"})
