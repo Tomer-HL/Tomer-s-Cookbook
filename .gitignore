@@ -8,6 +8,7 @@
 !/requirements.txt
 !/render.yaml
 !/templates/
+!/tests/
 !/flag_gb.png
 !/flag_il.png
 
@@ -15,3 +16,6 @@
 # Never commit these — the colon in the name is invalid on Windows.
 *Zone.Identifier
 *:Zone.Identifier
+
+__pycache__/
+*.pyc

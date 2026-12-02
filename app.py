@@ -8,13 +8,16 @@ from __future__ import annotations
 import base64
 import functools
 import hashlib
+import hmac
 import json
 import os
 import re
+import secrets
 import shutil
 import subprocess
 import sys
 import threading
+import time
 import urllib.error
 import urllib.request
 import webbrowser
@@ -32,7 +35,21 @@ import generate_index    # noqa: E402
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024
-app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-change-me")
+IS_REMOTE = bool(os.environ.get("RENDER") or os.environ.get("RAILWAY_ENVIRONMENT"))
+
+# Never fall back to a publicly known signing key on a hosted server: without SECRET_KEY
+# use a random per-process key instead (sessions simply reset when the server restarts).
+_secret = os.environ.get("SECRET_KEY")
+if not _secret:
+    _secret = secrets.token_hex(32) if IS_REMOTE else "dev-secret-change-me"
+    if IS_REMOTE:
+        print("[WARN] SECRET_KEY is not set; using a temporary random key.")
+app.secret_key = _secret
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",     # blocks cross-site form posts from carrying the login
+    SESSION_COOKIE_SECURE=IS_REMOTE,   # HTTPS only when hosted
+)
 
 # ============================================================
 #  Password protection
@@ -43,19 +60,60 @@ EDIT_PASSWORD = os.environ.get("EDIT_PASSWORD", "")
 def login_required(f):
     @functools.wraps(f)
     def decorated(*args, **kwargs):
-        if EDIT_PASSWORD and not session.get("logged_in"):
+        if not EDIT_PASSWORD:
+            # No password configured: fine for local use, but a hosted editor can push to
+            # GitHub, so it must never be left open.
+            if IS_REMOTE:
+                abort(503, description="Editor is disabled: set EDIT_PASSWORD on the server.")
+            return f(*args, **kwargs)
+        if not session.get("logged_in"):
             return redirect(url_for("login_view", next=request.path))
         return f(*args, **kwargs)
     return decorated
+
+
+# --- login throttling: MAX_ATTEMPTS failed logins per client within WINDOW seconds ---
+MAX_ATTEMPTS = 5
+WINDOW = 300
+_failed: dict[str, list[float]] = {}
+
+
+def _client_key() -> str:
+    # Behind Render's proxy the last X-Forwarded-For entry is the one the proxy added.
+    if IS_REMOTE:
+        fwd = request.headers.get("X-Forwarded-For", "")
+        if fwd:
+            return fwd.split(",")[-1].strip()
+    return request.remote_addr or "unknown"
+
+
+def _throttled(key: str) -> bool:
+    now = time.time()
+    recent = [t for t in _failed.get(key, []) if now - t < WINDOW]
+    _failed[key] = recent
+    return len(recent) >= MAX_ATTEMPTS
+
+
+def _safe_next(target: str | None) -> str:
+    """Only allow same-site relative paths after login (no open redirect)."""
+    if target and target.startswith("/") and not target.startswith(("//", "/\\")):
+        return target
+    return url_for("form_view")
 
 
 @app.route("/login", methods=["GET", "POST"])
 def login_view():
     error = None
     if request.method == "POST":
-        if request.form.get("password") == EDIT_PASSWORD:
+        key = _client_key()
+        if _throttled(key):
+            return render_template("login.html", error="Too many attempts. Try again in a few minutes."), 429
+        supplied = request.form.get("password", "")
+        if EDIT_PASSWORD and hmac.compare_digest(supplied.encode(), EDIT_PASSWORD.encode()):
+            _failed.pop(key, None)
             session["logged_in"] = True
-            return redirect(request.args.get("next") or url_for("form_view"))
+            return redirect(_safe_next(request.args.get("next")))
+        _failed.setdefault(key, []).append(time.time())
         error = "Wrong password."
     return render_template("login.html", error=error)
 
@@ -386,6 +444,8 @@ def form_view():
 @app.route("/edit/<category>/<recipe>")
 @login_required
 def edit_view(category, recipe):
+    if category not in generate_recipe.VALID_CATEGORIES or recipe != _sanitize_recipe_name(recipe):
+        abort(404, description=f"Recipe not found: {category}/{recipe}")
     out_dir = COOKBOOK_DIR / category / recipe
     if not out_dir.exists():
         abort(404, description=f"Recipe not found: {category}/{recipe}")

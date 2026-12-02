@@ -1,3 +1,4 @@
+import html as _html
 import re
 from pathlib import Path
 
@@ -503,9 +504,10 @@ def build_html(
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{title}</title>
+<meta name="description" content="{_html.escape(title)} · Tomer's Israeli Cookbook">
 <style>
 :root {{
-    --orange: #d35400;
+    --orange: #b84700;
     --section-bg: #fffaf0;
     --border: #f7d8c5;
 }}
@@ -555,6 +557,8 @@ body {{
     gap: 8px;
 }}
 .back-link {{
+    display: inline-block;
+    padding: 4px 0;
     font-size: 14px;
     color: var(--orange);
     text-decoration: none;
@@ -568,6 +572,7 @@ body {{
 }}
 .lang-switch {{
     font-size: 14px;
+    min-height: 24px;
     display: flex;
     align-items: center;
     gap: 4px;
@@ -576,7 +581,7 @@ body {{
 }}
 .lang-switch img {{ width: 20px; height: 14px; }}
 .print-button {{
-    padding: 4px 10px;
+    padding: 6px 10px;
     font-size: 13px;
     border: none;
     border-radius: 5px;
@@ -584,7 +589,7 @@ body {{
     color: white;
     cursor: pointer;
 }}
-.print-button:hover {{ background: #e67e22; }}
+.print-button:hover {{ background: #8f3600; }}
 .header-bar {{
     height: 3px;
     background: var(--orange);
@@ -595,7 +600,7 @@ body {{
     text-transform: uppercase;
     letter-spacing: 0.12em;
     font-size: 12px;
-    color: #7a7a7a;
+    color: #6b6b6b;
 }}
 h1 {{ margin: 6px 0; font-size: 32px; color: var(--orange); }}
 .subtitle    {{ font-size: 15px; color: #666; margin-bottom: 6px; }}
@@ -632,7 +637,7 @@ h2 {{ font-size: 20px; margin-bottom: 10px; color: var(--orange); }}
 </style>
 </head>
 <body>
-<div class="page">
+<div class="page" role="main">
   <div class="top-bar">
     <a class="back-link" href="{back_file}">{L['back']}</a>
     <div class="top-right">
@@ -695,7 +700,7 @@ def build_print(
 <meta charset="UTF-8">
 <title>{title} – Print</title>
 <style>
-:root {{ --orange: #d35400; --section-bg: #fffaf0; --border: #f7d8c5; }}
+:root {{ --orange: #b84700; --section-bg: #fffaf0; --border: #f7d8c5; }}
 body {{ font-family: Georgia, serif; padding: 40px; max-width: 800px;
         margin: auto; line-height: 1.5; background: #fff; }}
 h1  {{ font-size: 32px; margin-bottom: 10px; color: var(--orange); }}
@@ -707,7 +712,7 @@ h2  {{ margin-top: 28px; border-bottom: 2px solid var(--orange);
 .print-button {{ display: inline-block; margin-bottom: 20px; padding: 8px 12px;
                  font-size: 14px; border: none; border-radius: 6px;
                  background: var(--orange); color: white; cursor: pointer; }}
-.print-button:hover {{ background: #e67e22; }}
+.print-button:hover {{ background: #8f3600; }}
 {list_css}
 </style>
 </head>
