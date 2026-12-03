@@ -164,6 +164,7 @@ def build_index(lang: str) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{title}</title>
 <meta name="description" content="{subtitle}">
+<link rel="canonical" href="https://tomer-cookbook.netlify.app/cookbook/index_{lang}.html">
 {gfonts}
 <style>
 :root {{

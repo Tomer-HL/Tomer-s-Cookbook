@@ -105,6 +105,9 @@ VALID_CATEGORIES = {
 
 # ---------- Image processing --------------------------------
 
+SITE_URL = "https://tomer-cookbook.netlify.app"
+
+
 def _parse_position_anchors(position: str) -> tuple[float, float]:
     """מחזיר (h_anchor, v_anchor) בטווח 0.0-1.0 לפי מחרוזת Position.
     0.0 = שמאל/למעלה, 0.5 = אמצע, 1.0 = ימין/למטה."""
@@ -457,6 +460,7 @@ def build_html(
     img_zoom: str     = "80%",
     file_other: str = "#",
     back_path: str  = "../../",
+    canonical: str | None = None,
 ) -> str:
     is_he     = lang == "he"
     direction = "rtl" if is_he else "ltr"
@@ -505,6 +509,7 @@ def build_html(
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{title}</title>
 <meta name="description" content="{_html.escape(title)} · Tomer's Israeli Cookbook">
+{('<link rel="canonical" href="' + canonical + '">') if canonical else ''}
 <style>
 :root {{
     --orange: #b84700;
@@ -685,6 +690,7 @@ def build_print(
     description: str,
     *,
     lang: str = "en",
+    canonical: str | None = None,
 ) -> str:
     is_he     = lang == "he"
     direction = "rtl" if is_he else "ltr"
@@ -700,6 +706,7 @@ def build_print(
 <meta charset="UTF-8">
 <title>{title} – Print</title>
 <meta name="description" content="{_html.escape(title)} – Print · Tomer's Israeli Cookbook">
+{('<link rel="canonical" href="' + canonical + '">') if canonical else ''}
 <style>
 :root {{ --orange: #b84700; --section-bg: #fffaf0; --border: #f7d8c5; }}
 body {{ font-family: Georgia, serif; padding: 40px; max-width: 800px;
@@ -799,6 +806,7 @@ def main() -> None:
 
     file_en = f"{RECIPE_NAME}_en.html"
     file_he = f"{RECIPE_NAME}_he.html"
+    base_url = f"{SITE_URL}/cookbook/{CATEGORY}/{RECIPE_NAME}"
 
     # English
     (out_dir / file_en).write_text(
@@ -806,11 +814,11 @@ def main() -> None:
                    lang="en", time_text=TIME_EN, level_text=LEVEL_EN,
                    servings=SERVINGS, hero_image=image_file,
                    img_position=pos_en, img_zoom=zoom_en,
-                   file_other=file_he),
+                   file_other=file_he, canonical=f"{base_url}/{file_en}"),
         encoding="utf-8",
     )
     (out_dir / f"{RECIPE_NAME}_en_print.html").write_text(
-        build_print(title_en, ing_en, inst_en, desc_en, lang="en"), encoding="utf-8"
+        build_print(title_en, ing_en, inst_en, desc_en, lang="en", canonical=f"{base_url}/{file_en}"), encoding="utf-8"
     )
 
     # Hebrew
@@ -819,11 +827,11 @@ def main() -> None:
                    lang="he", time_text=TIME_HE, level_text=LEVEL_HE,
                    servings=SERVINGS, hero_image=image_file,
                    img_position=pos_he, img_zoom=zoom_he,
-                   file_other=file_en),
+                   file_other=file_en, canonical=f"{base_url}/{file_he}"),
         encoding="utf-8",
     )
     (out_dir / f"{RECIPE_NAME}_he_print.html").write_text(
-        build_print(title_he, ing_he, inst_he, desc_he, lang="he"), encoding="utf-8"
+        build_print(title_he, ing_he, inst_he, desc_he, lang="he", canonical=f"{base_url}/{file_he}"), encoding="utf-8"
     )
 
     print(f"✅  4 files were created in the folder: cookbook/{CATEGORY}/{RECIPE_NAME}/")
