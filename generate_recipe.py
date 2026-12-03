@@ -409,8 +409,9 @@ def _render_ingredients(ingredients: list[str]) -> str:
     בנוסף, ** ** מומר ל-<strong>, וגם "Label: content" בתחילת שורה מקבל הדגשה inline."""
     out: list[str] = []
     for item in ingredients:
-        stripped = item.strip()
-        is_heading = stripped.endswith(":") and len(stripped) <= 80
+        raw = item.strip()
+        is_heading = raw.endswith(":") and len(raw) <= 80
+        stripped = _html.escape(raw, quote=False)   # recipe text is data, never markup
         if is_heading:
             formatted = _format_inline(stripped.rstrip(":"))
             out.append(f'<li class="ing-heading">{formatted}</li>')
@@ -429,6 +430,8 @@ def _render_steps(steps: list[str]) -> str:
     out: list[str] = []
     for step in steps:
         heading, body = _split_subheading(step)
+        heading = _html.escape(heading, quote=False)   # recipe text is data, never markup
+        body    = _html.escape(body, quote=False)
         # קודם הדגשת תוויות inline בגוף הצעד (לפני _format_inline)
         body      = _bold_inline_labels(body)
         body_html = _format_inline(body).replace("\n", "<br>")
@@ -462,6 +465,8 @@ def build_html(
     back_path: str  = "../../",
     canonical: str | None = None,
 ) -> str:
+    title       = _html.escape(title)                       # used in text and attributes
+    description = _html.escape(description, quote=False)
     is_he     = lang == "he"
     direction = "rtl" if is_he else "ltr"
     font      = "Alef, system-ui, sans-serif" if is_he else \
@@ -508,7 +513,7 @@ def build_html(
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{title}</title>
-<meta name="description" content="{_html.escape(title)} · Tomer's Israeli Cookbook">
+<meta name="description" content="{title} · Tomer's Israeli Cookbook">
 {('<link rel="canonical" href="' + canonical + '">') if canonical else ''}
 <style>
 :root {{
@@ -692,6 +697,8 @@ def build_print(
     lang: str = "en",
     canonical: str | None = None,
 ) -> str:
+    title       = _html.escape(title)
+    description = _html.escape(description, quote=False)
     is_he     = lang == "he"
     direction = "rtl" if is_he else "ltr"
     L = {
@@ -705,7 +712,7 @@ def build_print(
 <head>
 <meta charset="UTF-8">
 <title>{title} – Print</title>
-<meta name="description" content="{_html.escape(title)} – Print · Tomer's Israeli Cookbook">
+<meta name="description" content="{title} – Print · Tomer's Israeli Cookbook">
 {('<link rel="canonical" href="' + canonical + '">') if canonical else ''}
 <style>
 :root {{ --orange: #b84700; --section-bg: #fffaf0; --border: #f7d8c5; }}

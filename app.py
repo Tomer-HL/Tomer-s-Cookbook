@@ -180,9 +180,28 @@ def _save_uploaded_image(file_storage, recipe_name):
     ext = Path(file_storage.filename).suffix.lower()
     if ext not in ALLOWED_IMAGE_EXTS:
         return None
+    if not _is_real_image(file_storage):
+        return None
     target = PROJECT_ROOT / f"{recipe_name}{ext}"
     file_storage.save(str(target))
     return target
+
+
+def _is_real_image(file_storage) -> bool:
+    """The extension alone proves nothing: make sure the bytes really are an image."""
+    try:
+        from PIL import Image
+        file_storage.stream.seek(0)
+        with Image.open(file_storage.stream) as img:
+            img.verify()
+        return True
+    except Exception:
+        return False
+    finally:
+        try:
+            file_storage.stream.seek(0)
+        except Exception:
+            pass
 
 
 def _save_meta(out_dir, *, lang_mode, category, servings,
