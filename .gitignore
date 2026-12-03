@@ -9,6 +9,8 @@
 !/render.yaml
 !/templates/
 !/tests/
+!/README.md
+!/.env.example
 !/flag_gb.png
 !/flag_il.png
 
