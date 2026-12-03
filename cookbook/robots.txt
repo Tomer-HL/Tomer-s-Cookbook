@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tomer-cookbook.netlify.app/cookbook/sitemap.xml

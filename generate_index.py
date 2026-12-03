@@ -31,6 +31,8 @@ CATEGORY_META = {
     "desserts": {"en": "Desserts",       "he": "קינוחים",       "icon": "🍮"},
 }
 
+SITE_URL = "https://tomer-cookbook.netlify.app"
+
 SITE_TITLE_EN = "Tomer's Israeli Cookbook"
 SITE_TITLE_HE = "ספר המתכונים הישראלי של תומר"
 SITE_SUBTITLE_EN = "Traditional Israeli recipes from my kitchen to yours"
@@ -464,6 +466,43 @@ footer {{
 """
 
 
+def build_sitemap() -> str:
+    """sitemap.xml with every index and recipe page (EN/HE linked as alternates)."""
+    pages: dict[str, dict[str, str]] = {"index": {
+        "en": f"{SITE_URL}/cookbook/index_en.html",
+        "he": f"{SITE_URL}/cookbook/index_he.html",
+    }}
+    for lang in ("en", "he"):
+        for items in scan_cookbook(lang).values():
+            for item in items:
+                key = item["html"].rsplit("_", 1)[0]       # same recipe, either language
+                pages.setdefault(key, {})[lang] = SITE_URL + item["html"]
+
+    urls = []
+    for langs in pages.values():
+        for lang, loc in sorted(langs.items()):
+            alts = "".join(
+                f'\n    <xhtml:link rel="alternate" hreflang="{l}" href="{h}"/>'
+                for l, h in sorted(langs.items())
+            ) if len(langs) > 1 else ""
+            urls.append(f"  <url>\n    <loc>{loc}</loc>{alts}\n  </url>")
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+        'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+        + "\n".join(urls) + "\n</urlset>\n"
+    )
+
+
+def write_sitemap_and_robots() -> None:
+    (COOKBOOK_DIR / "sitemap.xml").write_text(build_sitemap(), encoding="utf-8")
+    (COOKBOOK_DIR / "robots.txt").write_text(
+        f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/cookbook/sitemap.xml\n",
+        encoding="utf-8",
+    )
+    print("✅  created: cookbook/sitemap.xml, cookbook/robots.txt")
+
+
 def main() -> None:
     COOKBOOK_DIR.mkdir(exist_ok=True)
 
@@ -471,6 +510,7 @@ def main() -> None:
         out = Path(f"cookbook/index_{lang}.html")
         out.write_text(build_index(lang), encoding="utf-8")
         print(f"✅  created: cookbook/index_{lang}.html")
+    write_sitemap_and_robots()
 
     print("\n📖 open the cookbook/index_en.html In the browser to see the index.")
 

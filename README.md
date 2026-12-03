@@ -18,7 +18,7 @@ cookbook/index_{en,he}.html ──► Netlify publishes the cookbook/ folder fro
 ```
 
 - `generate_recipe.py` builds the four pages of one recipe (EN/HE, normal/print) and processes the hero image. Settings are at the top of the file.
-- `generate_index.py` rebuilds both index pages from the recipe folders.
+- `generate_index.py` rebuilds both index pages from the recipe folders, plus `cookbook/sitemap.xml` (EN/HE alternates) and `cookbook/robots.txt`.
 - `app.py` is the Flask editor: `/login`, `/admin`, `/edit/<category>/<recipe>`, `/create`. Saving writes the recipe files and commits them to GitHub through the GitHub API, and the push triggers a new Netlify deploy.
 - `cookbook/_redirects` makes the generated absolute `/cookbook/...` links work on Netlify (the folder is the web root there).
 - On start, `app.py` runs `git pull` so the hosted copy has the latest recipes.
