@@ -1,0 +1,6 @@
+# Deploy only when the published site (cookbook/) changed.
+# Netlify's free plan charges credits per production deploy; commits that only touch
+# docs, tests or the Flask editor don't change the site and shouldn't cost a deploy.
+# Exit code 0 = skip the build, non-zero = build as usual.
+[build]
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- cookbook/"
