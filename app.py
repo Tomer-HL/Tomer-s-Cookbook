@@ -74,8 +74,8 @@ def login_required(f):
 
 
 # --- login throttling: MAX_ATTEMPTS failed logins per client within WINDOW seconds ---
-MAX_ATTEMPTS = 5
-WINDOW = 300
+MAX_ATTEMPTS = int(os.environ.get("LOGIN_MAX_ATTEMPTS", "10"))
+WINDOW = int(os.environ.get("LOGIN_WINDOW", "600"))
 _failed: dict[str, list[float]] = {}
 
 
