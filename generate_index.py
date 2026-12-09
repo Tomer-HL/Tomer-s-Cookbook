@@ -112,7 +112,7 @@ def build_index(lang: str) -> str:
 
     title    = SITE_TITLE_HE    if is_he else SITE_TITLE_EN
     subtitle = SITE_SUBTITLE_HE if is_he else SITE_SUBTITLE_EN
-    other    = "/cookbook/" if is_he else "/cookbook/index_he.html"
+    other    = "/cookbook/index_en.html" if is_he else "/cookbook/index_he.html"
     switch   = '<img src="/cookbook/flag_gb.png" alt="EN"> English' if is_he else \
                '<img src="/cookbook/flag_il.png" alt="עב"> עברית'
     no_img   = "אין תמונה"      if is_he else "No image"
