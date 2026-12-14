@@ -5,6 +5,7 @@
 !/app.py
 !/generate_recipe.py
 !/generate_index.py
+!/recipe_import.py
 !/requirements.txt
 !/render.yaml
 !/netlify.toml

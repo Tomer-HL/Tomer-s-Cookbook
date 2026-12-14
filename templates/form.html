@@ -258,6 +258,13 @@ form.mode-he .lang-block-title { display: none; }
 .existing .edit-link:hover {
     background: var(--orange); color: #fff !important; text-decoration: none;
 }
+
+.import-card { border: 1px dashed var(--border, #d9cfc2); }
+.import-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.import-status { font-size: 13px; color: var(--muted, #6b6258); margin-top: 8px; min-height: 18px; }
+.import-status.error { color: #b3261e; }
+.import-hero { font-size: 13px; margin-top: 8px; display: none; }
+.needs-check { box-shadow: 0 0 0 2px #f5c542 !important; background-color: #fffbea !important; }
 </style>
 </head>
 <body>
@@ -308,6 +315,22 @@ form.mode-he .lang-block-title { display: none; }
   {% endif %}
 
   <form method="post" action="/create" enctype="multipart/form-data" id="recipe-form" class="mode-{{ prefill.lang_mode if prefill else 'both' }}">
+
+    {% if not is_edit %}
+    <!-- ===== Import from image or PDF (draft only; nothing is saved until you press Create) ===== -->
+    <div class="card import-card">
+      <h2>📄 Fill from a photo or PDF <span class="he-label">· מילוי מתמונה או PDF</span></h2>
+      <div class="import-row">
+        <input type="file" id="import-file" accept="image/png,image/jpeg,image/webp,application/pdf">
+        <button type="button" id="import-btn">Fill form · מלא טופס</button>
+      </div>
+      <div class="hint">One recipe per file. Fields the model could not read clearly are highlighted in yellow. Review everything before saving.</div>
+      <label class="import-hero" id="import-hero-wrap">
+        <input type="checkbox" id="import-use-hero"> Use this photo as the hero image · להשתמש בתמונה ככריכה
+      </label>
+      <div class="import-status" id="import-status" role="status"></div>
+    </div>
+    {% endif %}
 
     <!-- ===== Card 0: Language mode ===== -->
     <div class="card lang-mode-card">
@@ -596,6 +619,71 @@ function autofillFromTitle(srcEl) {
 }
 titleEn.addEventListener("blur", () => autofillFromTitle(titleEn));
 titleHe.addEventListener("blur", () => autofillFromTitle(titleHe));
+
+
+// ----- Fill the form from an uploaded image or PDF -----
+const importBtn    = document.getElementById("import-btn");
+const importFile   = document.getElementById("import-file");
+const importStatus = document.getElementById("import-status");
+const importHero   = document.getElementById("import-hero-wrap");
+const importUseHero = document.getElementById("import-use-hero");
+const TEXT_FIELDS = ["title_en","title_he","time_en","time_he","description_en","description_he",
+                     "ingredients_en","ingredients_he","instructions_en","instructions_he"];
+const SELECT_FIELDS = ["category","level_en","level_he"];
+
+function setImportStatus(msg, isError) {
+    importStatus.textContent = msg;
+    importStatus.classList.toggle("error", !!isError);
+}
+
+function fillImportedFields(data) {
+    TEXT_FIELDS.forEach(id => { const el = document.getElementById(id); if (el && data[id] !== undefined) el.value = data[id]; });
+    SELECT_FIELDS.forEach(id => { const el = document.getElementById(id); if (el && data[id]) el.value = data[id]; });
+    const servings = document.getElementById("servings");
+    if (servings && data.servings) servings.value = data.servings;
+
+    document.querySelectorAll(".needs-check").forEach(el => el.classList.remove("needs-check"));
+    (data.uncertain || []).forEach(name => {
+        const el = document.getElementById(name);
+        if (el) el.classList.add("needs-check");
+    });
+    autofillFromTitle(titleEn.value ? titleEn : titleHe);
+}
+
+function useFileAsHero(file) {
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    imageInput.files = dt.files;
+    imageInput.dispatchEvent(new Event("change"));
+}
+
+importFile.addEventListener("change", () => {
+    const file = importFile.files[0];
+    const isImage = file && file.type.startsWith("image/");
+    importHero.style.display = isImage ? "block" : "none";
+});
+
+importBtn.addEventListener("click", async () => {
+    const file = importFile.files[0];
+    if (!file) { setImportStatus("Choose a photo or PDF first.", true); return; }
+    importBtn.disabled = true;
+    setImportStatus("Reading the recipe… this can take up to a minute.");
+    try {
+        const body = new FormData();
+        body.append("file", file);
+        const resp = await fetch("/api/import", { method: "POST", body });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) throw new Error(data.error || "Import failed.");
+        fillImportedFields(data);
+        if (importUseHero.checked && file.type.startsWith("image/")) useFileAsHero(file);
+        const n = (data.uncertain || []).length;
+        setImportStatus(n ? `Filled. Please check the ${n} highlighted field(s).` : "Filled. Please review before saving.");
+    } catch (err) {
+        setImportStatus(err.message, true);
+    } finally {
+        importBtn.disabled = false;
+    }
+});
 
 form.addEventListener("submit", () => {
     const btn = form.querySelector("button[type=submit]");

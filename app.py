@@ -25,7 +25,7 @@ import webbrowser
 from datetime import datetime
 from pathlib import Path
 
-from flask import (Flask, abort, redirect, render_template, request,
+from flask import (Flask, abort, jsonify, redirect, render_template, request,
                    send_from_directory, session, url_for)
 
 PROJECT_ROOT = Path(__file__).resolve().parent
@@ -33,6 +33,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 import generate_recipe   # noqa: E402
 import generate_index    # noqa: E402
+import recipe_import     # noqa: E402
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024
@@ -694,6 +695,25 @@ def create_view():
 
     return redirect(url_for("success_view",
         category=category, recipe=recipe_name, lang_mode=lang_mode))
+
+
+@app.route("/api/import", methods=["POST"])
+@login_required
+def import_view():
+    """Draft the recipe form from an uploaded image or PDF. Nothing is saved here."""
+    upload = request.files.get("file")
+    if not upload or not upload.filename:
+        return jsonify(error="No file uploaded."), 400
+    try:
+        fields = recipe_import.extract_recipe(
+            upload.read(),
+            categories=set(generate_recipe.VALID_CATEGORIES),
+            levels_en=LEVELS_EN, levels_he=LEVELS_HE)
+    except ValueError as exc:
+        return jsonify(error=str(exc)), 400
+    except RuntimeError as exc:
+        return jsonify(error=str(exc)), 502
+    return jsonify(fields)
 
 
 @app.route("/success/<category>/<recipe>")
