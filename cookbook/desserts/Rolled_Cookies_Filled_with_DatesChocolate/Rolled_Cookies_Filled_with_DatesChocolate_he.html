@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>עוגיות רולדה ממולאות בתמרים/שוקולד</title>
+<meta name="description" content="עוגיות רולדה ממולאות בתמרים/שוקולד · Tomer's Israeli Cookbook">
+<link rel="canonical" href="https://tomer-cookbook.netlify.app/cookbook/desserts/Rolled_Cookies_Filled_with_DatesChocolate/Rolled_Cookies_Filled_with_DatesChocolate_he.html">
+<style>
+:root {
+    --orange: #b84700;
+    --section-bg: #fffaf0;
+    --border: #f7d8c5;
+}
+body {
+    font-family: Alef, system-ui, sans-serif;
+    background: linear-gradient(180deg, #fdf8f0 0%, #fffefc 100%);
+    margin: 0;
+    padding: 40px 16px;
+    display: flex;
+    justify-content: center;
+}
+.page {
+    max-width: 900px;
+    width: 100%;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    padding: 28px 32px 32px;
+    position: relative;
+}
+.hero-wrapper {
+    position: relative;
+    width: 100%;
+    height: 260px; /* גובה קבוע (ברירת מחדל 260px) */
+    border-radius: 14px;
+    margin: 20px 0 24px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+    overflow: hidden;           /* חותך את מה שגולש מה-scale */
+    background: #f5eee4;        /* fallback אם התמונה לא נטענה */
+}
+.hero {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background-size: cover;     /* מתיישב בדיוק — התמונה עובדה לאותו יחס */
+    background-repeat: no-repeat;
+    /* background-image, background-position, transform, transform-origin
+       מוזרקים inline מתוך Python לפי Position ו-Zoom */
+}
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.back-link {
+    display: inline-block;
+    padding: 4px 0;
+    font-size: 14px;
+    color: var(--orange);
+    text-decoration: none;
+    font-weight: 600;
+}
+.back-link:hover { text-decoration: underline; }
+.top-right {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+.lang-switch {
+    font-size: 14px;
+    min-height: 24px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    text-decoration: none;
+    color: inherit;
+}
+.lang-switch img { width: 20px; height: 14px; }
+.print-button {
+    padding: 6px 10px;
+    font-size: 13px;
+    border: none;
+    border-radius: 5px;
+    background: var(--orange);
+    color: white;
+    cursor: pointer;
+}
+.print-button:hover { background: #8f3600; }
+.header-bar {
+    height: 3px;
+    background: var(--orange);
+    border-radius: 2px;
+    margin-bottom: 18px;
+}
+.tag {
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 12px;
+    color: #6b6b6b;
+}
+h1 { margin: 6px 0; font-size: 32px; color: var(--orange); }
+.subtitle    { font-size: 15px; color: #666; margin-bottom: 6px; }
+.description { font-size: 15px; color: #444; }
+.meta {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+}
+.meta-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 17px;
+    color: #23412f;
+}
+.meta-item .icon { font-size: 28px; }
+h2 { font-size: 20px; margin-bottom: 10px; color: var(--orange); }
+.section-box {
+    background: var(--section-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 16px;
+}
+.divider {
+    height: 2px;
+    background: linear-gradient(to right, var(--orange) 10%, #fff 50%, var(--orange) 90%);
+    border: none;
+    margin: 20px 0;
+}
+
+ul {
+    list-style: none;
+    padding-right: 28px;
+    margin: 0;
+}
+ul li {
+    position: relative;
+    padding-right: 28px;
+    margin-bottom: 6px;
+}
+ul li::before {
+    content: "❖";
+    color: var(--orange);
+    position: absolute;
+    right: 0;
+}
+ol {
+    list-style: none;
+    counter-reset: step-counter;
+    padding-right: 0;
+    margin: 0;
+}
+ol li {
+    counter-increment: step-counter;
+    position: relative;
+    margin-bottom: 14px;
+    padding-right: 36px;
+    font-size: 15px;
+}
+ol li::before {
+    content: counter(step-counter);
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--orange);
+    color: #fff;
+    text-align: center;
+    line-height: 28px;
+    font-weight: bold;
+}
+/* כותרת משנה בתוך פריט רשימת מצרכים — נראית כמו סעיף, לא כמו פריט */
+ul li.ing-heading {
+    list-style: none;
+    padding-right: 0;
+    margin-top: 14px;
+    margin-bottom: 6px;
+    font-weight: 700;
+    color: var(--orange);
+    font-size: 16px;
+}
+ul li.ing-heading:first-child { margin-top: 0; }
+ul li.ing-heading::before { content: none; }
+/* כותרת משנה בתחילת צעד (ב-ol) */
+ol li .step-heading {
+    display: inline-block;
+    color: var(--orange);
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+/* תווית מובילה inline בתוך שורה (כמו "Tip:" ב-"Tip: Freeze portions...") */
+.inline-label {
+    color: var(--orange);
+    font-weight: 700;
+}
+</style>
+</head>
+<body>
+<div class="page" role="main">
+  <div class="top-bar">
+    <a class="back-link" href="/cookbook/index_he.html">→ חזרה לאינדקס</a>
+    <div class="top-right">
+      <a class="lang-switch" href="/cookbook/desserts/Rolled_Cookies_Filled_with_DatesChocolate/Rolled_Cookies_Filled_with_DatesChocolate_en.html"><img src="../../flag_gb.png" alt="English"> English</a>
+      <button class="print-button" onclick="window.print()">🖨️ הדפסה</button>
+    </div>
+  </div>
+
+  <div class="hero-wrapper"><div class="hero" role="img" aria-label="עוגיות רולדה ממולאות בתמרים/שוקולד" style="background-image: url('Rolled_Cookies_Filled_with_DatesChocolate.png'); background-position: center center; transform: scale(1.0); transform-origin: center center;"></div></div>
+  <div class="header-bar"></div>
+
+  <div class="header">
+    <div class="tag">מתכון</div>
+    <h1>עוגיות רולדה ממולאות בתמרים/שוקולד</h1>
+    <div class="subtitle">מנה קלאסית שקל להכין בבית.</div>
+    <div class="description">עוגיות תמרים/שוקולד עם אגוזים וקינמון - קלות להכנה, פריכות וטעימות בטירוף. הכינו אותן עם בצק פשוט וזריז שאינו דורש קירור ונוח מאוד לעבודה. ללא ספק אחת העוגיות הישראליות הפופולריות והקלאסיות ביותר!</div>
+    <div class="meta">
+      <div class="meta-item"><span class="icon">🕒</span> <b>זמן:</b> כשעה ו-45 דקות</div>
+      <div class="meta-item"><span class="icon">🍽️</span> <b>מנות:</b> 4</div>
+      <div class="meta-item"><span class="icon">🧑‍🍳</span> <b>רמת קושי:</b> קל</div>
+    </div>
+  </div>
+
+  <div class="section-box">
+    <h2>מצרכים</h2>
+    <ul><li>3 1/2 כוסות קמח (500 גרם)</li><li>2 כפות אבקת סוכר</li><li>1 כף אבקת אפייה</li><li>200 גרם חמאה רכה</li><li>1/2 כוס מיץ תפוזים</li><li>1 כפית תמצית וניל</li><li>1/4 כפית מלח</li><li>1/4 כוס שמן</li><li>1 חלמון</li><li><strong>למילוי תמרים</strong></li><li>1 חבילת ממרח תמרים (450 גרם)</li><li>1 כפית קינמון</li><li>100 גרם אגוזי מלך קולים וקצוצים דק - אופציונלי</li><li><strong>למילוי שוקולד</strong></li><li>1 ממרח נוטלה</li><li>אבקת סוכר לפיזור מעל העוגיות</li></ul>
+  </div>
+  <div class="divider"></div>
+  <div class="section-box">
+    <h2>הוראות הכנה</h2>
+    <ol><li>בקערה גדולה מערבבים את הקמח, אבקת הסוכר, המלח ואבקת האפייה.</li><li>מוסיפים את החמאה הרכה, מיץ התפוזים, השמן, תמצית הווניל וחלמון הביצה. מערבבים עד לקבלת בצק אחיד וחלק.</li><li>מחלקים את הבצק לארבעה חלקים שווים. מניחים חלק אחד בין שני ניירות אפייה ומרדדים למלבן ארוך ודק.</li><li>מסירים את נייר האפייה העליון ומיישרים את שולי הבצק בעזרת סכין לקבלת מלבן אחיד.</li><li>מורחים על הבצק שכבה דקה של ממרח תמרים או שוקולד ומפזרים מעל אגוזים קצוצים.</li><li>מגלגלים בזהירות את הבצק לגליל ומעבירים לתבנית מרופדת בנייר אפייה. חוזרים על הפעולה עם יתר חלקי הבצק.</li><li>מכניסים את הגלילים למקרר למשך 30–60 דקות.</li><li>מחממים את התנור ל-180 מעלות.</li><li>בעזרת סכין חדה חותכים כל גליל לפרוסות בעובי הרצוי, אך משאירים את הפרוסות מחוברות זו לזו.</li><li>אופים במשך 20–25 דקות, או עד שהעוגיות מזהיבות קלות.</li><li>מניחים לעוגיות להתקרר לחלוטין, ולאחר מכן מפרידים את הפרוסות זו מזו בעזרת הידיים או סכין.</li><li>מפזרים אבקת סוכר לפני ההגשה.</li><li><strong>הערה:</strong> ניתן לשמור את העוגיות במקפיא עד חודשיים ללא אבקת סוכר. לאחר ההפשרה מפזרים עליהן אבקת סוכר.</li></ol>
+  </div>
+</div>
+</body>
+</html>
