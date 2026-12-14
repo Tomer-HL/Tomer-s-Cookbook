@@ -473,7 +473,7 @@ def build_html(
                 "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
 
     index_lang = "he" if is_he else "en"
-    back_file  = f"{back_path}index_{index_lang}.html"
+    back_file  = f"/cookbook/index_{index_lang}.html"  # absolute: Netlify rewrites relative links
 
     L = {
         "tag":          "מתכון"           if is_he else "RECIPE",
@@ -821,7 +821,7 @@ def main() -> None:
                    lang="en", time_text=TIME_EN, level_text=LEVEL_EN,
                    servings=SERVINGS, hero_image=image_file,
                    img_position=pos_en, img_zoom=zoom_en,
-                   file_other=file_he, canonical=f"{base_url}/{file_en}"),
+                   file_other=f"/cookbook/{CATEGORY}/{RECIPE_NAME}/{file_he}", canonical=f"{base_url}/{file_en}"),
         encoding="utf-8",
     )
     (out_dir / f"{RECIPE_NAME}_en_print.html").write_text(
@@ -834,7 +834,7 @@ def main() -> None:
                    lang="he", time_text=TIME_HE, level_text=LEVEL_HE,
                    servings=SERVINGS, hero_image=image_file,
                    img_position=pos_he, img_zoom=zoom_he,
-                   file_other=file_en, canonical=f"{base_url}/{file_he}"),
+                   file_other=f"/cookbook/{CATEGORY}/{RECIPE_NAME}/{file_en}", canonical=f"{base_url}/{file_he}"),
         encoding="utf-8",
     )
     (out_dir / f"{RECIPE_NAME}_he_print.html").write_text(
