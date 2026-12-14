@@ -67,27 +67,25 @@ class DetectMediaType(unittest.TestCase):
 
 
 class Payload(unittest.TestCase):
-    def test_pdf_is_sent_as_document_block(self):
+    def test_pdf_is_sent_as_inline_data(self):
         sink = []
         run(PDF, call=fake_call(GOOD_REPLY, sink))
         payload, key = sink[0]
-        block = payload["messages"][0]["content"][0]
-        self.assertEqual(block["type"], "document")
-        self.assertEqual(block["source"]["media_type"], "application/pdf")
+        part = payload["contents"][0]["parts"][0]
+        self.assertEqual(part["inline_data"]["mime_type"], "application/pdf")
         self.assertEqual(key, "test-key")
-        self.assertEqual(payload["model"], ri.MODEL)
+        self.assertEqual(payload["generationConfig"]["responseMimeType"], "application/json")
 
-    def test_image_is_sent_as_image_block(self):
+    def test_image_is_sent_as_inline_data(self):
         sink = []
         run(PNG, call=fake_call(GOOD_REPLY, sink))
-        block = sink[0][0]["messages"][0]["content"][0]
-        self.assertEqual(block["type"], "image")
-        self.assertEqual(block["source"]["media_type"], "image/png")
+        part = sink[0][0]["contents"][0]["parts"][0]
+        self.assertEqual(part["inline_data"]["mime_type"], "image/png")
 
     def test_prompt_lists_allowed_categories(self):
         sink = []
         run(JPEG, call=fake_call(GOOD_REPLY, sink))
-        text = sink[0][0]["messages"][0]["content"][1]["text"]
+        text = sink[0][0]["contents"][0]["parts"][1]["text"]
         for cat in CATEGORIES:
             self.assertIn(cat, text)
 

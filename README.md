@@ -37,6 +37,8 @@ Categories: `entrees`, `mains`, `sides`, `bread`, `desserts`.
 
 All settings are real environment variables (the app does not read a `.env` file); see [`.env.example`](.env.example) for the full list. Nothing secret is stored in the repository.
 
+**Optional AI import:** the "Fill from a photo or PDF" button on `/create` uses the Gemini API (`GEMINI_API_KEY`, free key from aistudio.google.com/apikey, model `gemini-2.5-flash`). On the free tier, Google may use the uploaded content to improve its products. Without the key the button shows an error and the rest of the editor works as before.
+
 On Render, `EDIT_PASSWORD` and `GITHUB_TOKEN` are set manually in the dashboard (`sync: false` in `render.yaml`), `SECRET_KEY` is generated. Use a long random `EDIT_PASSWORD` and a fine-grained GitHub token limited to this repository.
 
 ### Login protection

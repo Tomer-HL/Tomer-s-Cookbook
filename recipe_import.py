@@ -1,4 +1,4 @@
-"""Extract a recipe from an image or PDF with the Claude API.
+"""Extract a recipe from an image or PDF with the Gemini API (free tier).
 
 The result is only a draft: the editor fills the form and the user reviews it
 before anything is saved. Uses the standard library only (no new dependency).
@@ -12,9 +12,8 @@ import re
 import urllib.error
 import urllib.request
 
-API_URL = "https://api.anthropic.com/v1/messages"
-API_VERSION = "2023-06-01"
-MODEL = "claude-sonnet-5-5"
+API_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+MODEL = "gemini-2.5-flash"  # free tier; see README for the data-use trade-off
 MAX_BYTES = 10 * 1024 * 1024  # 10 MB
 
 # Magic bytes -> media type. Checked against the content, not the file name.
@@ -56,13 +55,10 @@ def detect_media_type(data: bytes) -> str | None:
     return None
 
 
-def _content_block(data: bytes, media: str) -> dict:
-    encoded = base64.standard_b64encode(data).decode("ascii")
-    if media == "application/pdf":
-        return {"type": "document",
-                "source": {"type": "base64", "media_type": media, "data": encoded}}
-    return {"type": "image",
-            "source": {"type": "base64", "media_type": media, "data": encoded}}
+def _inline_part(data: bytes, media: str) -> dict:
+    """Gemini takes images and PDFs as base64 inline data."""
+    return {"inline_data": {"mime_type": media,
+                            "data": base64.standard_b64encode(data).decode("ascii")}}
 
 
 def _extract_json(text: str) -> dict:
@@ -120,16 +116,18 @@ def normalize(raw: dict, categories: set[str], levels_en: list[str],
 
 def _call_api(payload: dict, api_key: str, timeout: int = 120) -> str:
     req = urllib.request.Request(
-        API_URL, data=json.dumps(payload).encode("utf-8"), method="POST",
-        headers={"x-api-key": api_key, "anthropic-version": API_VERSION,
-                 "content-type": "application/json"})
+        API_URL.format(model=MODEL), data=json.dumps(payload).encode("utf-8"), method="POST",
+        headers={"x-goog-api-key": api_key, "content-type": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             body = json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
-        raise RuntimeError(f"Claude API error {exc.code}") from exc
-    parts = [b.get("text", "") for b in body.get("content", []) if b.get("type") == "text"]
-    return "".join(parts)
+        raise RuntimeError(f"Gemini API error {exc.code}") from exc
+    candidates = body.get("candidates") or []
+    if not candidates:
+        raise RuntimeError("Gemini returned no answer (the file may have been blocked).")
+    parts = (candidates[0].get("content") or {}).get("parts") or []
+    return "".join(part.get("text", "") for part in parts)
 
 
 def extract_recipe(data: bytes, *, categories: set[str], levels_en: list[str],
@@ -144,20 +142,23 @@ def extract_recipe(data: bytes, *, categories: set[str], levels_en: list[str],
     media = detect_media_type(data)
     if media is None:
         raise ValueError("Only PNG, JPEG, WebP images and PDF files are supported.")
-    key = api_key if api_key is not None else os.environ.get("ANTHROPIC_API_KEY", "")
+    key = api_key if api_key is not None else os.environ.get("GEMINI_API_KEY", "")
     if not key:
-        raise RuntimeError("ANTHROPIC_API_KEY is not set on the server.")
+        raise RuntimeError("GEMINI_API_KEY is not set on the server.")
 
     prompt = PROMPT.format(categories=", ".join(sorted(categories)),
                            levels_en=", ".join(levels_en),
                            levels_he=", ".join(levels_he))
     payload = {
-        "model": MODEL,
-        "max_tokens": 4096,
-        "messages": [{"role": "user", "content": [
-            _content_block(data, media),
-            {"type": "text", "text": prompt},
+        "contents": [{"role": "user", "parts": [
+            _inline_part(data, media),
+            {"text": prompt},
         ]}],
+        "generationConfig": {
+            "responseMimeType": "application/json",
+            "maxOutputTokens": 8192,
+            "temperature": 0.2,
+        },
     }
     reply = call(payload, key)
     return normalize(_extract_json(reply), categories, levels_en, levels_he)
